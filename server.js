@@ -96,11 +96,12 @@ http.createServer(async (req, res) => {
       if (!me) return redirect(res, '/?login=failed');
       const all = accounts(req);
       if (all.length >= MAX_ACCOUNTS && !all.some(a => a.id === me.id)) return redirect(res, '/?login=full');
+      const known = all.some(x => x.id === me.id);
       saveAccount(res, { ...t, ...me });
       setCookie(res, 'kc', me.id, MONTH);
       setCookie(res, 'ks', '', 0);
       setCookie(res, 'pk', '', 0);
-      return redirect(res, '/');
+      return redirect(res, known ? '/?login=same' : '/');
     }
     if (u.pathname === '/auth/logout') {
       const a = current(req);
